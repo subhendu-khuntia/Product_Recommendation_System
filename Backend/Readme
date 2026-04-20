@@ -1,0 +1,89 @@
+# Purchase Recommendation API
+
+Flask backend using NumPy + Pandas for purchase-based product recommendations.
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+Server runs on `http://localhost:5000`.
+
+---
+
+## Endpoints
+
+### `GET /`
+Returns service info and available endpoints.
+
+### `GET /health`
+Health check — returns `{ "status": "ok" }`.
+
+### `GET /products`
+Returns the full product catalogue grouped by category.
+
+### `POST /recommend`
+Returns product recommendations + user insights based on purchase history.
+
+**Request body:**
+```json
+{
+  "name": "Priya Sharma",
+  "purchaseHistory": [
+    { "product": "Running Shoes", "category": "Sports" },
+    { "product": "Yoga Mat",      "category": "Sports" },
+    { "product": "Python Cookbook","category": "Books"  },
+    { "product": "Smart Watch",   "category": "Electronics" }
+  ]
+}
+```
+
+**Response:**
+```json
+{
+  "user": "Priya Sharma",
+  "insights": {
+    "total_purchases": 4,
+    "unique_categories": 3,
+    "top_category": "Sports",
+    "category_breakdown": { "Sports": 2, "Books": 1, "Electronics": 1 }
+  },
+  "recommendations": [
+    {
+      "category": "Sports",
+      "score": 0.5,
+      "purchase_count": 2,
+      "recommended_products": [
+        { "name": "Foam Roller", "price": 29.99, "rating": 4.4 },
+        { "name": "Jump Rope",   "price": 14.99, "rating": 4.3 }
+      ]
+    }
+  ]
+}
+```
+
+### `POST /insights`
+Returns only behavioural insights, without recommendations.
+
+---
+
+## How It Works
+
+1. **DataFrame analysis** — purchase history is loaded into a Pandas DataFrame.
+2. **Affinity scoring** — category frequency is normalised with NumPy to produce a 0–1 affinity score per category.
+3. **Weighted sampling** — products are sampled using `np.random.choice` with product ratings as weights, so higher-rated items appear more often.
+4. **Filtering** — already-purchased items are excluded from recommendations where possible.
+5. **Sorting** — results are sorted by affinity score (highest first).
+
+## Project Structure
+
+```
+recommendation-backend/
+├── app.py           ← Flask routes & validation
+├── recommender.py   ← Pandas/NumPy recommendation logic
+├── products.json    ← Product catalogue (8 categories, 40+ products)
+├── requirements.txt
+└── README.md
+```
